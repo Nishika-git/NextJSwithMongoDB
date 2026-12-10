@@ -23,7 +23,7 @@ export async function POST(request) {  try {
             return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
         }
 
-        const post = post.create({ title, slug, author, content });
+        const post = await Post.create({ title, slug, author, content });
         return NextResponse.json(post, { status: 201 });
     }
     catch (error) {
