@@ -1,0 +1,25 @@
+.logoutBtn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #374151;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.logoutBtn:hover {
+    color: #4f46e5;
+}
+
+.logoutBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.logoutBtn:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 4px;
+}

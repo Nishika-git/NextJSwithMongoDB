@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import styles from "./newPost.module.css";
 
 export default function NewPostPage() {
     const router = useRouter();
@@ -44,7 +46,9 @@ export default function NewPostPage() {
 
             if (!response.ok) {
                 throw new Error(
-                    data.error || data.message || "Failed to create post"
+                    data.error ||
+                    data.message ||
+                    "Failed to create post"
                 );
             }
 
@@ -59,70 +63,211 @@ export default function NewPostPage() {
     }
 
     return (
-        <main className="max-w-xl mx-auto p-8">
-            <h1 className="text-3xl font-bold mb-6">
-                Create New Post
-            </h1>
+        <main className={styles.container}>
 
-            <form
-                onSubmit={handleSubmit}
-                className="flex flex-col gap-4"
-            >
-                <label>Title</label>
-                <input
-                    className="border rounded p-3"
-                    name="title"
-                    value={form.title}
-                    onChange={handleChange}
-                    placeholder="Enter title"
-                    required
-                />
+            {/* Navigation Bar */}
+            <nav className={styles.navbar}>
+                <Link href="/" className={styles.logo}>
+                    PostSpace<span>.</span>
+                </Link>
 
-                <label>Slug</label>
-                <input
-                    className="border rounded p-3"
-                    name="slug"
-                    value={form.slug}
-                    onChange={handleChange}
-                    placeholder="my-first-post"
-                    required
-                />
+                <div className={styles.navLinks}>
+                    <Link href="/">Home</Link>
 
-                <label>Author</label>
-                <input
-                    className="border rounded p-3"
-                    name="author"
-                    value={form.author}
-                    onChange={handleChange}
-                    placeholder="Enter author name"
-                    required
-                />
+                    <Link
+                        href="/posts"
+                        className={styles.activeLink}
+                    >
+                        Posts
+                    </Link>
 
-                <label>Content</label>
-                <textarea
-                    className="border rounded p-3"
-                    name="content"
-                    value={form.content}
-                    onChange={handleChange}
-                    placeholder="Write your post"
-                    rows={6}
-                    required
-                />
+                    <Link href="/profile">
+                        My Profile
+                    </Link>
+                </div>
+            </nav>
 
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className="bg-blue-600 text-white rounded p-3 cursor-pointer disabled:opacity-50"
+            {/* Page Header */}
+            <section className={styles.hero}>
+
+                <Link
+                    href="/posts"
+                    className={styles.backLink}
                 >
-                    {loading ? "Creating..." : "Create Post"}
-                </button>
+                    ← Back to Posts
+                </Link>
 
-                {message && (
-                    <p className="text-red-600">
-                        {message}
-                    </p>
-                )}
-            </form>
+                <h1>
+                    Create New Post<span>.</span>
+                </h1>
+
+                <p>
+                    Turn your thoughts into something
+                    worth sharing.
+                </p>
+
+            </section>
+
+            {/* Form Section */}
+            <section className={styles.formSection}>
+
+                <div className={styles.formCard}>
+
+                    <div className={styles.formHeader}>
+                        <div className={styles.icon}>
+                            ✎
+                        </div>
+
+                        <div>
+                            <h2>Post Details</h2>
+
+                            <p>
+                                Fill in the information below.
+                            </p>
+                        </div>
+                    </div>
+
+                    <form
+                        onSubmit={handleSubmit}
+                        className={styles.form}
+                    >
+
+                        {/* Title */}
+                        <div className={styles.formGroup}>
+
+                            <label htmlFor="title">
+                                Post Title <span>*</span>
+                            </label>
+
+                            <input
+                                id="title"
+                                type="text"
+                                name="title"
+                                value={form.title}
+                                onChange={handleChange}
+                                placeholder="Enter an interesting title"
+                                required
+                            />
+
+                        </div>
+
+                        {/* Slug */}
+                        <div className={styles.formGroup}>
+
+                            <label htmlFor="slug">
+                                Slug <span>*</span>
+                            </label>
+
+                            <input
+                                id="slug"
+                                type="text"
+                                name="slug"
+                                value={form.slug}
+                                onChange={handleChange}
+                                placeholder="my-first-post"
+                                required
+                            />
+
+                            <small className={styles.hint}>
+                                Use lowercase letters and
+                                hyphens for the URL.
+                            </small>
+
+                        </div>
+
+                        {/* Author */}
+                        <div className={styles.formGroup}>
+
+                            <label htmlFor="author">
+                                Author <span>*</span>
+                            </label>
+
+                            <input
+                                id="author"
+                                type="text"
+                                name="author"
+                                value={form.author}
+                                onChange={handleChange}
+                                placeholder="Enter author name"
+                                required
+                            />
+
+                        </div>
+
+                        {/* Content */}
+                        <div className={styles.formGroup}>
+
+                            <label htmlFor="content">
+                                Content <span>*</span>
+                            </label>
+
+                            <textarea
+                                id="content"
+                                name="content"
+                                value={form.content}
+                                onChange={handleChange}
+                                placeholder="Write your thoughts here..."
+                                rows={8}
+                                required
+                            />
+
+                            <span className={styles.counter}>
+                                {form.content.length} characters
+                            </span>
+
+                        </div>
+
+                        {/* Error Message */}
+                        {message && (
+                            <p
+                                className={styles.error}
+                                role="alert"
+                            >
+                                {message}
+                            </p>
+                        )}
+
+                        {/* Form Buttons */}
+                        <div className={styles.formActions}>
+
+                            <Link
+                                href="/posts"
+                                className={styles.cancelBtn}
+                            >
+                                Cancel
+                            </Link>
+
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className={styles.submitBtn}
+                            >
+                                {loading
+                                    ? "Creating..."
+                                    : "+ Create Post"}
+                            </button>
+
+                        </div>
+
+                    </form>
+                </div>
+            </section>
+
+            {/* Footer */}
+            <footer className={styles.footer}>
+
+                <h3>PostSpace.</h3>
+
+                <p>
+                    Built with Next.js and MongoDB
+                </p>
+
+                <p>
+                    © 2026 PostSpace. All rights reserved.
+                </p>
+
+            </footer>
+
         </main>
     );
 }

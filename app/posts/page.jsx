@@ -2,10 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connectDB } from "@/lib/mongodb";
 import Post from "@/models/Post";
+import styles from "./posts.module.css";
 
-
+// Fetch posts from MongoDB
 async function PostsList() {
-  
     await connectDB();
 
     const posts = await Post.find({}).sort({
@@ -13,52 +13,200 @@ async function PostsList() {
     });
 
     return (
-        <div className="space-y-4">
+        <section className={styles.postsSection}>
+
+            <div className={styles.sectionHeader}>
+                <h2>All Posts</h2>
+
+                <span className={styles.postCount}>
+                    {posts.length} posts available
+                </span>
+            </div>
+
+            {/* Empty State */}
             {posts.length === 0 && (
-                <p>No posts found. Create your first post.</p>
-            )}
+                <div className={styles.emptyState}>
+                    <div className={styles.emptyIcon}>
+                        ▤
+                    </div>
 
-            {posts.map((post) => (
-                <article
-                    key={post._id.toString()}
-                    className="border rounded-lg p-4"
-                >
-                    <h2 className="text-xl font-bold">
-                        {post.title}
-                    </h2>
+                    <h2>No posts found</h2>
 
-                    <p>{post.content}</p>
-                    <p>Author: {post.author}</p>
+                    <p>
+                        Create your first post and start
+                        sharing your ideas.
+                    </p>
 
                     <Link
-                        href={`/posts/edit/${post._id}`}
-                        className="text-blue-600 underline"
+                        href="/posts/new"
+                        className={styles.createBtn}
                     >
-                        Edit Post
+                        + Create First Post
                     </Link>
-                </article>
-            ))}
+                </div>
+            )}
+
+            {/* Posts Grid */}
+            <div className={styles.postsGrid}>
+
+                {posts.map((post) => (
+                    <article
+                        key={post._id.toString()}
+                        className={styles.card}
+                    >
+
+                        {/* Clickable Post Card */}
+                        <Link
+                            href={`/posts/${post._id}`}
+                            className={styles.cardLink}
+                        >
+                            <div className={styles.postIcon}>
+                                ▤
+                            </div>
+
+                            <h2 className={styles.postTitle}>
+                                {post.title}
+                            </h2>
+
+                            <p className={styles.postContent}>
+                                {(post.content || "").length > 150
+                                    ? post.content.slice(0, 150) + "..."
+                                    : post.content}
+                            </p>
+
+                            <span className={styles.readMore}>
+                                Read More →
+                            </span>
+                        </Link>
+
+                        {/* Card Footer */}
+                        <div className={styles.cardFooter}>
+
+                            <div className={styles.author}>
+
+                                <div className={styles.avatar}>
+                                    {String(post.author || "U")
+                                        .charAt(0)
+                                        .toUpperCase()}
+                                </div>
+
+                                <div>
+                                    <span className={styles.authorLabel}>
+                                        Written by
+                                    </span>
+
+                                    <p className={styles.authorName}>
+                                        {post.author || "Unknown"}
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <Link
+                                href={`/posts/edit/${post._id}`}
+                                className={styles.editBtn}
+                            >
+                                ✎ Edit Post
+                            </Link>
+
+                        </div>
+
+                    </article>
+                ))}
+
+            </div>
+
+        </section>
+    );
+}
+
+// Loading Component
+function PostsLoading() {
+    return (
+        <div className={styles.loadingContainer}>
+            <div className={styles.spinner}></div>
+            <p>Loading posts...</p>
         </div>
     );
 }
 
+// Main Posts Page
 export default function PostsPage() {
     return (
-        <main className="max-w-3xl mx-auto p-8">
-            <h1 className="text-3xl font-bold mb-6">
-                All Posts
-            </h1>
+        <main className={styles.container}>
 
-            <Link
-                href="/posts/new"
-                className="inline-block bg-blue-600 text-white px-4 py-2 rounded mb-6"
-            >
-                Create Post
-            </Link>
+            {/* Navigation Bar */}
+            <nav className={styles.navbar}>
 
-            <Suspense fallback={<p>Loading posts...</p>}>
+                <Link href="/" className={styles.logo}>
+                    PostSpace<span>.</span>
+                </Link>
+
+                <div className={styles.navLinks}>
+
+                    <Link href="/">Home</Link>
+
+                    <Link
+                        href="/posts"
+                        className={styles.activeLink}
+                    >
+                        Posts
+                    </Link>
+
+                    <Link href="/profile">
+                        My Profile
+                    </Link>
+
+                </div>
+
+            </nav>
+
+            {/* Hero Section */}
+            <section className={styles.hero}>
+
+                <div>
+                    <span className={styles.tagline}>
+                        YOUR DIGITAL WRITING SPACE
+                    </span>
+
+                    <h1>
+                        Explore Posts<span>.</span>
+                    </h1>
+
+                    <p>
+                        Discover, create and manage your ideas.
+                    </p>
+                </div>
+
+                <Link
+                    href="/posts/new"
+                    className={styles.createBtn}
+                >
+                    + Create Post
+                </Link>
+
+            </section>
+
+            {/* Display Posts */}
+            <Suspense fallback={<PostsLoading />}>
                 <PostsList />
             </Suspense>
+
+            {/* Footer */}
+            <footer className={styles.footer}>
+
+                <h3>PostSpace.</h3>
+
+                <p>
+                    Built with Next.js and MongoDB
+                </p>
+
+                <p>
+                    © 2026 PostSpace. All rights reserved.
+                </p>
+
+            </footer>
+
         </main>
     );
 }
