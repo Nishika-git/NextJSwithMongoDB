@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"; 
 import { connectDB } from "@/lib/mongodb"; 
 import Post from "@/models/Post";
+import { revalidatePath } from "next/cache";
 
 export async function GET() {
     try{
@@ -24,7 +25,9 @@ export async function POST(request) {  try {
         }
 
         const post = await Post.create({ title, slug, author, content });
+        revalidatePath("/posts");
         return NextResponse.json(post, { status: 201 });
+        
     }
     catch (error) {
         console.error("Error creating post:", error);

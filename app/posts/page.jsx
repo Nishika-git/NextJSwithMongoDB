@@ -3,9 +3,10 @@ import { Suspense } from "react";
 import { connectDB } from "@/lib/mongodb";
 import Post from "@/models/Post";
 import styles from "./posts.module.css";
-
+import { connection } from "next/server";
 // Fetch posts from MongoDB
 async function PostsList() {
+    await connection();
     await connectDB();
 
     const posts = await Post.find({}).sort({

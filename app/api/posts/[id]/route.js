@@ -1,23 +1,24 @@
-import { NextResponse } from "next/server"; 
+import { NextResponse } from "next/server";
 import mongoose from "mongoose";
-import { connectDB } from "@/lib/mongodb"; 
+import { connectDB } from "@/lib/mongodb";
 import Post from "@/models/Post";
+import { revalidatePath } from "next/cache";
 
-export async function GET(request, { params }) {  
+export async function GET(request, { params }) {
     try {
         await connectDB();
         const { id } = await params;
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return NextResponse.json({ error: "Invalid post ID" }, 
-            { status: 400 });
+            return NextResponse.json({ error: "Invalid post ID" },
+                { status: 400 });
         }
 
         const post = await Post.findById(id);
 
         if (!post) {
-            return NextResponse.json({ error: "Post not found" }, 
-            { status: 404 });
+            return NextResponse.json({ error: "Post not found" },
+                { status: 404 });
         }
 
         return NextResponse.json(post, { status: 200 });
@@ -34,8 +35,8 @@ export async function PUT(request, { params }) {
         const { id } = await params;
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return NextResponse.json({ error: "Invalid post ID" }, 
-            { status: 400 });
+            return NextResponse.json({ error: "Invalid post ID" },
+                { status: 400 });
         }
 
         const body = await request.json();
@@ -47,12 +48,14 @@ export async function PUT(request, { params }) {
         }
 
         const post = await Post.findByIdAndUpdate(
-            id, 
-            { title, slug, content, author }, 
-            { new: true , runValidators: true}
+            id,
+            { title, slug, content, author },
+            { new: true, runValidators: true }
         );
-
+        revalidatePath("/posts");
+        revalidatePath(`/posts/${id}`);
         return NextResponse.json(post, { status: 200 });
+
 
     }
     catch (error) {
@@ -61,27 +64,32 @@ export async function PUT(request, { params }) {
     }
 }
 
-export async function DELETE(request, { params }) {  
+export async function DELETE(request, { params }) {
     try {
         await connectDB();
         const { id } = await params;
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
-            return NextResponse.json({ error: "Invalid post ID" }, 
-            { status: 400 });
+            return NextResponse.json({ error: "Invalid post ID" },
+                { status: 400 });
         }
         const post = await Post.findByIdAndDelete(id);
         if (!post) {
-            return NextResponse.json({ error: "Post not found" }, 
-            {status: 404 });
+            return NextResponse.json({ error: "Post not found" },
+                { status: 404 });
         }
-        return NextResponse.json({ 
-            message: "Post deleted successfully" }, 
-            { status: 200 });
+        revalidatePath("/posts");
+        revalidatePath(`/posts/${id}`);
+
+        return NextResponse.json(
+            { message: "Post deleted successfully" },
+            { status: 200 }
+        );
+        
     }
     catch (error) {
         console.error("Error deleting post:", error);
-        return NextResponse.json({ error: "Failed to delete post" }, 
-        { status: 500 });
+        return NextResponse.json({ error: "Failed to delete post" },
+            { status: 500 });
     }
 }
